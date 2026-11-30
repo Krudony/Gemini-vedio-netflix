@@ -224,8 +224,8 @@ def make_doc_tracked(lines, ww, header="CONFIDENTIAL FILE", dark=True):
 # ---------- World & Camera ----------
 # Edit per video: THEME_NAME, BG_STYLE, BG_MAP_PATH, DUR, K, LETTERBOX, CHAPTERS, LOWER_THIRDS, CHATS, LINES, ELLS
 THEME_NAME = "crime"
-BG_STYLE = "spotlight"  # "spotlight" | "grid" | "map"
-BG_MAP_PATH = None
+BG_STYLE = "scene"  # "scene" (colored cinematic dark photo) | "map" | "spotlight" | "grid"
+BG_MAP_PATH = None  # Set to story_bg.jpg or map.jpg in Stage 4!
 DUR = 12.0
 K = [
     (0.0, 2350, 2050, 0.95, 0.0),
@@ -285,8 +285,17 @@ def build_bg(theme, style=None, map_path=None):
     glow = np.exp(-dist * 1.2) * 24.0
     bg += glow[:, :, None]
 
-    # Rich feathered center layer (real map/photo or procedural duotone texture)
-    if map_path and os.path.exists(map_path):
+    # Rich feathered center layer (colored cinematic scene, real map, or procedural duotone)
+    if style == "scene" and map_path and os.path.exists(map_path):
+        sc = cv2.imread(map_path).astype(np.float32)
+        sc = cv2.resize(sc, (WW, WH), interpolation=cv2.INTER_CUBIC)
+        sc = cv2.GaussianBlur(sc, (0, 0), 6.0)
+        # Cinematic dark grade: preserve real scene colors at ~42% brightness + vignette
+        sc = sc * 0.42 + base * 0.25
+        dist_bg = np.clip(1.0 - dist * 0.75, 0.25, 1.0)[..., None]
+        bg = sc * dist_bg
+        return np.clip(bg, 0, 255).astype(np.uint8)
+    elif map_path and os.path.exists(map_path):
         m = cv2.cvtColor(cv2.imread(map_path), cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
         m = cv2.resize(m, (2200, 1650), interpolation=cv2.INTER_CUBIC)
         m = cv2.GaussianBlur(m, (0, 0), 1.2)
