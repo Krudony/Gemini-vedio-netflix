@@ -5,6 +5,8 @@
 - **Cross-Platform Font Resolver:** `resolve_font(role)` automatically checks `assets/fonts/` first, then macOS and Linux font directories for Thai-capable and Latin fonts (`sans_bold`, `sans_reg`, `serif_bold`, `mono_bold`). Drop custom `.ttf`/`.otf` files into `assets/fonts/` to override.
 - **Data Blocks to Edit Per Video:**
   - `THEME`: choose `"crime"`, `"scandal"`, `"news"`, or `"history"` (sets accent colors and background tint).
+  - `BG_STYLE`: choose `"scene"` (dark-graded color photo with depth blur — recommended for unique per-video looks), `"map"`, `"spotlight"`, or `"grid"`.
+  - `BG_MAP_PATH`: path to the story-specific background image or map (`story_bg.jpg`).
   - `IMG`: dictionary of asset paths.
   - `K`: camera keyframes `(t, cx, cy, zoom, rot)` — use pairs (quick ease move + slow cinematic drift).
   - `LETTERBOX`: list of `(t_start, t_end)` intervals where `2.39:1` cinema bars smoothly close in.
