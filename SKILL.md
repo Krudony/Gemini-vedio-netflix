@@ -72,7 +72,11 @@ Follow these stages in order unless the user already supplied a later-stage inpu
 Once the user uploads the voiceover audio:
 
 1. **Exact Audio Timing:** Measure exact duration and pause boundaries with `faster-whisper` (if available) or `ffmpeg silencedetect` + `align_timing.py`. Snap every Cold Open drop, Chapter Card, Lower Third, Chat Pop-up, Redacted Reveal, and CCTV Insert to the exact spoken cue.
-2. **Aspect Ratio & Typography:** Set `ASPECT = "16:9"` (`1920x1080`) or `"9:16"` (`1080x1920`) in `netflix_engine.py` and `cctv_engine.py` to match the user's choice (adapt camera zoom and card spacing for vertical framing when `9:16` is selected). Render all on-screen text strictly in the user's chosen **On-Screen Visual Text Language** (`TH`, `EN`, or `Bilingual TH+EN`) using the built-in font resolver (`assets/fonts/Kanit-Bold.ttf` & `Kanit-Regular.ttf` for Thai/Sans, plus system fallbacks). Never let Thai glyphs render as missing boxes (`□`).
+2. **Mandatory Story-Specific Background (Never Use Plain Fallback):**
+   - **Never leave `BG_MAP_PATH = None` on a real video.** Every video MUST have a custom, story-specific background image (`story_bg.jpg` or a real map/scene provided by the user) passed into `BG_MAP_PATH`.
+   - Choose a visual that matches the exact setting of the story (e.g., glowing dark server room or tech HQ for tech news; rainy midnight street or real city map for true crime; Wall Street skyline or dark trading floor for financial scandals; real historical map or period architecture for history).
+   - Use `BG_STYLE = "scene"` (cinematic dark-graded color photo with shallow depth-of-field blur) or `BG_STYLE = "map"` (duotone geographic map) so every video looks visually distinct rather than reusing the same generic grid.
+3. **Aspect Ratio & Typography:** Set `ASPECT = "16:9"` (`1920x1080`) or `"9:16"` (`1080x1920`) in `netflix_engine.py` and `cctv_engine.py` to match the user's choice (adapt camera zoom and card spacing for vertical framing when `9:16` is selected). Render all on-screen text strictly in the user's chosen **On-Screen Visual Text Language** (`TH`, `EN`, or `Bilingual TH+EN`) using the built-in font resolver (`assets/fonts/Kanit-Bold.ttf` & `Kanit-Regular.ttf` for Thai/Sans, plus system fallbacks). Never let Thai glyphs render as missing boxes (`□`).
 3. **Precision Geometry & Zero-Drift Annotations (Mandatory):**
    - Never guess coordinates by eye.
    - Use `card_anchor(cd, u, v)` for connecting glowing lines/pins to evidence cards without crossing faces or text.
